@@ -1,0 +1,458 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>inSheet – Project Case Study</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=DM+Mono:wght@400;500&family=Geist:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #fafaf9;
+      --surface: #f4f3f0;
+      --surface-2: #eeecea;
+      --border: rgba(0,0,0,0.09);
+      --border-mid: rgba(0,0,0,0.14);
+      --text-primary: #141413;
+      --text-secondary: #5a5957;
+      --text-tertiary: #9a9895;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #141413;
+      --surface: #1e1d1b;
+      --surface-2: #252421;
+      --border: rgba(255,255,255,0.08);
+      --border-mid: rgba(255,255,255,0.14);
+      --text-primary: #f0efed;
+      --text-secondary: #a09d99;
+      --text-tertiary: #6a6764;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #141413;
+        --surface: #1e1d1b;
+        --surface-2: #252421;
+        --border: rgba(255,255,255,0.08);
+        --border-mid: rgba(255,255,255,0.14);
+        --text-primary: #f0efed;
+        --text-secondary: #a09d99;
+        --text-tertiary: #6a6764;
+      }
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Geist', sans-serif;
+      font-size: 15px;
+      line-height: 1.75;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.25rem;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 0.5px solid var(--border-mid);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      z-index: 100;
+    }
+
+    .theme-toggle:hover {
+      background: var(--surface-2);
+      color: var(--text-primary);
+    }
+
+    .theme-toggle svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .icon-sun, .icon-moon { display: none; }
+    [data-theme="light"] .icon-sun { display: block; }
+    [data-theme="light"] .icon-moon { display: none; }
+    [data-theme="dark"] .icon-sun { display: none; }
+    [data-theme="dark"] .icon-moon { display: block; }
+
+    .page {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 4rem 2rem 6rem;
+    }
+
+    .eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-family: 'Lora', serif;
+      font-size: 2.25rem;
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 0.6rem;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      font-weight: 300;
+      margin-bottom: 2rem;
+      max-width: 540px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 2.5rem;
+    }
+
+    .tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      border: 0.5px solid var(--border-mid);
+      color: var(--text-secondary);
+      background: var(--surface);
+    }
+
+    hr {
+      border: none;
+      border-top: 0.5px solid var(--border);
+      margin: 2.25rem 0;
+    }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 1rem;
+    }
+
+    p {
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 1.5rem 0;
+    }
+
+    @media (max-width: 500px) {
+      .metric-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .metric {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .metric-val {
+      font-family: 'Lora', serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 1rem 0;
+    }
+
+    .flow-step {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 5px 12px;
+      font-size: 13px;
+    }
+
+    .flow-arrow {
+      color: var(--text-tertiary);
+      font-size: 12px;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 0;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .pill {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--surface-2);
+      border: 0.5px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 10px;
+    }
+
+    ul.bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 1rem;
+    }
+
+    ul.bullets li {
+      font-size: 14px;
+      color: var(--text-secondary);
+      padding-left: 1.2rem;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    ul.bullets li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 5px;
+      height: 1px;
+      background: var(--text-tertiary);
+    }
+
+    .footer-note {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    a {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-bottom: 0.5px solid var(--border-mid);
+      padding-bottom: 1px;
+    }
+
+    a:hover { color: var(--text-primary); }
+
+    code {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      background: var(--surface);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode">
+    <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+  <div class="page">
+
+    <p class="eyebrow">Project case study &nbsp;·&nbsp; Solo build</p>
+    <h1>inSheet</h1>
+    <p class="subtitle">A serverless SaaS that pipes data from ad platforms, analytics tools, and SQL databases straight into Google Sheets, automatically, on a schedule.</p>
+
+    <div class="tags">
+      <span class="tag">Rust</span>
+      <span class="tag">TypeScript</span>
+      <span class="tag">Cloudflare Workers</span>
+      <span class="tag">Google Apps Script</span>
+      <span class="tag">Distributed Systems</span>
+      <span class="tag">OAuth 2.0</span>
+      <span class="tag">Event-driven</span>
+      <span class="tag">SaaS / Billing</span>
+    </div>
+
+    <hr>
+
+    <p class="section-label">Overview</p>
+    <p>inSheet solves a real pain point for marketers and analysts who spend hours manually exporting CSVs and pasting data into spreadsheets. The product connects to Google Ads, Meta Ads, GA4, Shopify, and PostgreSQL/MySQL databases, then writes that data into Google Sheets on a schedule, without any human involvement.</p>
+    <p>Built entirely solo from scratch, the project spans a Rust execution engine, a TypeScript API server, a Google Workspace add-on, and a server-side-rendered marketing and billing site. The whole system runs serverless on Cloudflare's edge network.</p>
+
+    <div class="metric-grid">
+      <div class="metric">
+        <div class="metric-val">100k+</div>
+        <div class="metric-label">rows processed per job</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">~40%</div>
+        <div class="metric-label">lower execution cost vs Node.js</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">99.9%</div>
+        <div class="metric-label">uptime, no servers to manage</div>
+      </div>
+    </div>
+
+    <hr>
+
+    <p class="section-label">How it works</p>
+
+    <div class="flow">
+      <span class="flow-step">Sheets sidebar</span>
+      <span class="flow-arrow">&#8594;</span>
+      <span class="flow-step">Hono API</span>
+      <span class="flow-arrow">&#8594;</span>
+      <span class="flow-step">Cloudflare Queue</span>
+      <span class="flow-arrow">&#8594;</span>
+      <span class="flow-step">Rust worker</span>
+      <span class="flow-arrow">&#8594;</span>
+      <span class="flow-step">Third-party source</span>
+      <span class="flow-arrow">&#8594;</span>
+      <span class="flow-step">Sheets rows written</span>
+    </div>
+
+    <p>A cron ticker polls for pending schedules every minute and dispatches jobs through Cloudflare Queues. The Rust engine picks up each job, fetches data, transforms it from nested API responses into flat spreadsheet rows, and writes results back, all within Cloudflare's execution limits through a stateful job-chaining mechanism.</p>
+
+    <hr>
+
+    <p class="section-label">Engineering breakdown</p>
+
+    <div class="card">
+      <div class="card-title">Rust execution engine</div>
+      <p class="card-body">The data layer is written in Rust using <code>workers-rs</code>. Google Ads and similar APIs return deeply nested JSON that Node.js workers struggled with at scale. Rust handles the same transformations faster and at roughly 40% lower compute cost. When a single job exceeds Cloudflare's execution window, the engine captures a pagination cursor, enqueues a continuation job, and exits cleanly. The next invocation picks up exactly where it left off with no data loss.</p>
+      <div class="pills">
+        <span class="pill">Rust</span>
+        <span class="pill">workers-rs</span>
+        <span class="pill">stateful queue chaining</span>
+        <span class="pill">pagination cursor</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Command and control API</div>
+      <p class="card-body">A TypeScript/Hono server manages users, OAuth token exchange, schedule configuration, and billing events. Relational data lives in Cloudflare D1 via Drizzle ORM for type-safe queries. OAuth refresh tokens are stored separately in Cloudflare KV so the Rust worker can authorize third-party requests in milliseconds without touching the main database.</p>
+      <div class="pills">
+        <span class="pill">TypeScript</span>
+        <span class="pill">Hono</span>
+        <span class="pill">Drizzle ORM</span>
+        <span class="pill">Cloudflare D1</span>
+        <span class="pill">KV</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Google Sheets add-on</div>
+      <p class="card-body">A sidebar add-on built in Google Apps Script that functions as a single-page app inside the Sheets environment. Authentication bridges Google's identity system with the inSheet API, verifying that only the workbook owner can configure or trigger a sync. Users set up their data sources and schedules without leaving the spreadsheet.</p>
+      <div class="pills">
+        <span class="pill">Google Apps Script</span>
+        <span class="pill">OAuth 2.0 bridge</span>
+        <span class="pill">SPA in restricted env</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Web platform and billing</div>
+      <p class="card-body">The marketing and account site uses TanStack Start with SSR for fast page loads and SEO. Billing is handled through Polar.sh, covering free trials, usage quotas, and plan upgrades via webhook-driven subscription state.</p>
+      <div class="pills">
+        <span class="pill">TanStack Start</span>
+        <span class="pill">Tailwind CSS 4</span>
+        <span class="pill">SSR</span>
+        <span class="pill">Polar.sh</span>
+      </div>
+    </div>
+
+    <hr>
+
+    <p class="section-label">Failure handling</p>
+
+    <p>The system treats failures as first-class events. If a third-party API returns an auth error or rate limit, the engine pauses the schedule to protect the user's quota, logs the exact error to D1, and enqueues a notification email through a dedicated queue. Nothing silently fails.</p>
+
+    <ul class="bullets">
+      <li>Auth expiry on an integration triggers automatic schedule pause and user notification</li>
+      <li>Large dataset jobs split across multiple queue messages using cursor state, no data dropped</li>
+      <li>All job outcomes (success, partial, failed) are logged with structured error details to D1</li>
+      <li>Secrets rotate through KV without requiring any worker redeployment</li>
+    </ul>
+
+    <hr>
+
+    <p class="section-label">Live product</p>
+    <p class="footer-note">inSheet is a closed-source commercial product. Source code is not publicly available.<br><br>
+      <a href="https://insheet.app" target="_blank" rel="noopener">insheet.app &rarr;</a>
+    </p>
+
+  </div>
+  <script>
+    const root = document.documentElement;
+    const btn = document.getElementById('themeToggle');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const saved = localStorage.getItem('theme');
+    const initial = saved || (prefersDark ? 'dark' : 'light');
+    root.setAttribute('data-theme', initial);
+    btn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    });
+  </script>
+</body>
+</html>
